@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SkillBridge AI | Career Readiness and Startup Hiring</title>
-  <meta name="description" content="SkillBridge AI helps students analyze resumes, close role-specific skill gaps, join learning circles, and connect with startup recruiters looking for verified junior talent." />
+  <title>Career Insight | Career Readiness and Startup Hiring</title>
+  <meta name="description" content="Career Insight helps students analyze resumes, close role-specific skill gaps, join learning circles, and connect with startup recruiters looking for verified junior talent." />
   <meta name="theme-color" content="#0f6d7a" />
-  <meta property="og:title" content="SkillBridge AI | Career Readiness and Startup Hiring" />
+  <meta property="og:title" content="Career Insight | Career Readiness and Startup Hiring" />
   <meta property="og:description" content="Upload a resume, choose a target role, get skill-gap guidance, and connect with startup recruiters and peer learning circles." />
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary_large_image" />
@@ -805,6 +805,17 @@
     }
 
 
+
+    .ci-wide { margin-top:22px; }
+    .ci-wide textarea { width:100%; min-height:150px; padding:12px; border:1px solid var(--line); border-radius:8px; font:inherit; resize:vertical; }
+    .ci-progress { display:flex; align-items:center; gap:10px; margin:10px 0; }
+    .ci-progress-track { flex:1; height:9px; background:#e5edf2; border-radius:99px; overflow:hidden; }
+    .ci-progress-fill { height:100%; background:var(--green); width:0; transition:width .2s; }
+    .ci-task { display:flex; align-items:flex-start; gap:10px; padding:11px; background:#fff; border:1px solid var(--line); border-radius:7px; }
+    .ci-task input { margin-top:4px; accent-color:var(--accent); }
+    .ci-task span { flex:1; }
+    .ci-action-row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+
     .ci-tool { padding: 24px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
     .ci-tool-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 18px; align-items: start; }
     .ci-fields { display: grid; gap: 13px; }
@@ -882,9 +893,9 @@
   <a class="skip-link" href="#main">Skip to content</a>
   <nav class="nav">
     <div class="shell nav-inner">
-      <a class="brand" href="#top" aria-label="SkillBridge AI home">
+      <a class="brand" href="#top" aria-label="Career Insight home">
         <span class="brand-mark">SB</span>
-        <span>SkillBridge AI</span>
+        <span>Career Insight</span>
       </a>
       <div class="nav-links" aria-label="Primary navigation">
         <a href="#students">Students</a>
@@ -904,7 +915,7 @@
           <span class="eyebrow">Career readiness, startup hiring, and peer learning in one place</span>
           <h1>Upload your resume. Pick a role. Get a practical path to become hire-ready.</h1>
           <p class="hero-copy">
-            SkillBridge AI helps students understand what to improve for a target role, helps startup recruiters
+            Career Insight helps students understand what to improve for a target role, helps startup recruiters
             find verified junior talent faster, and connects learners with peers working toward the same career goal.
           </p>
           <div class="hero-actions">
@@ -1118,6 +1129,43 @@
       </div>
     </section>
 
+
+    <section id="ci-jd-analyzer">
+      <div class="shell">
+        <div class="section-head">
+          <h2>Turn a job description into a clear action plan.</h2>
+          <p>Paste the job description. Career Insight will look for skills from its role library and compare them with the skills you have marked as demonstrable.</p>
+        </div>
+        <div class="ci-tool ci-wide">
+          <div class="field">
+            <label for="ci-jd-text">Paste a job description</label>
+            <textarea id="ci-jd-text" placeholder="Paste the responsibilities and requirements from a job description here..."></textarea>
+          </div>
+          <div class="ci-action-row" style="margin-top:12px">
+            <button class="button" id="ci-match-jd" type="button">Compare job description</button>
+            <span class="ci-muted">Text is processed in this browser. It is not uploaded.</span>
+          </div>
+          <div class="ci-result" id="ci-jd-result" aria-live="polite" style="margin-top:16px">
+            <h3>Your job-description match will appear here</h3>
+            <p>For a meaningful comparison, first mark your demonstrated skills in the career readiness checklist.</p>
+          </div>
+        </div>
+        <div class="ci-tool ci-wide">
+          <div class="section-head" style="margin-bottom:12px">
+            <h3>Your 30-day learning roadmap</h3>
+            <p>Generated from the skills you have not yet marked as demonstrable. Tick tasks as you complete them; progress is saved in this browser.</p>
+          </div>
+          <div class="ci-action-row">
+            <button class="button" id="ci-build-roadmap" type="button">Generate my 30-day roadmap</button>
+            <span class="ci-muted" id="ci-save-status" aria-live="polite">Progress is stored on this device only.</span>
+          </div>
+          <div id="ci-roadmap-output" style="margin-top:14px">
+            <p class="ci-muted">Complete your skill-gap assessment, then generate your roadmap.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section id="learning" class="product-strip">
       <div class="shell">
         <div class="section-head">
@@ -1179,7 +1227,7 @@
           <div class="section-head">
             <h2>Help startups recruit without a heavy HR team.</h2>
             <p>
-              Startup recruiters need speed and signal. SkillBridge AI shows who can do the job now,
+              Startup recruiters need speed and signal. Career Insight shows who can do the job now,
               who needs short training, and what evidence backs the match.
             </p>
           </div>
@@ -1264,7 +1312,7 @@
         <div class="section-head">
           <h2>Designed to be practical from day one.</h2>
           <p>
-            SkillBridge AI can start as a final-year MVP and grow into a deployable campus recruitment product.
+            Career Insight can start as a final-year MVP and grow into a deployable campus recruitment product.
           </p>
         </div>
         <div class="faq-grid">
@@ -1335,7 +1383,7 @@
 
   <footer>
     <div class="shell">
-      SkillBridge AI · Resume intelligence, role readiness, startup hiring, and peer learning
+      Career Insight · Resume intelligence, role readiness, startup hiring, and peer learning
     </div>
   </footer>
 
@@ -1516,6 +1564,118 @@
         ? '<div class="ci-roadmap">'+missing.map((skill, index) => '<article><strong>Priority '+(index+1)+': '+skill+'</strong>'+(ciResources[skill] || "Find a beginner resource, practise the skill and add evidence to a project.")+'</article>').join("")+'</div>'
         : '<p>You marked every listed skill. Strengthen your evidence with projects, code samples, test results or work experience.</p>';
       out.innerHTML = '<h3>'+roleInfo.name+' · '+coverage+'% skill coverage</h3><p>'+selected.length+' of '+roleInfo.skills.length+' listed skills marked as currently demonstrable. This is a self-assessment checklist, not a hiring probability or verified proficiency score.</p><div class="ci-chips">'+(selected.length ? selected.map(i=>'<span class="ci-chip">'+roleInfo.skills[i]+'</span>').join("") : '<span class="ci-muted">No skills marked yet</span>')+'</div><strong>Skills to work on next</strong>'+gapMarkup+'<p class="ci-muted">Tip: only mark a skill if you can explain it or show a practical example in an interview.</p>';
+    });
+
+
+    // Stage 2: job-description comparison and a locally saved 30-day action plan.
+    const ciStorageKey = "career-insight-progress-v1";
+    function ciLoadProgress() {
+      try { return JSON.parse(localStorage.getItem(ciStorageKey) || "{}"); }
+      catch (error) { return {}; }
+    }
+    function ciSaveProgress(data) {
+      try {
+        localStorage.setItem(ciStorageKey, JSON.stringify(data));
+        document.querySelector("#ci-save-status").textContent = "Progress saved in this browser.";
+      } catch (error) {
+        document.querySelector("#ci-save-status").textContent = "Browser storage is unavailable; progress may not persist.";
+      }
+    }
+    function ciSelectedSkills() {
+      return [...ciSkillChecks.querySelectorAll("input:checked")].map(el => Number(el.value)).map(index => ciRoles[ciTargetRole.value].skills[index]);
+    }
+    function ciFindJobSkills(text) {
+      const normalized = text.toLowerCase();
+      const dictionary = [...new Set(Object.values(ciRoles).flatMap(role => role.skills))];
+      const aliases = {
+        "Core Java and OOP":["core java","java","oop","object oriented"],
+        "SQL and database design":["sql","database","mysql","postgresql"],
+        "Spring Boot":["spring boot","spring framework"],
+        "REST API development":["rest api","restful","api development"],
+        "HTML and semantic structure":["html"],
+        "CSS and responsive design":["css","responsive design"],
+        "JavaScript fundamentals":["javascript","js"],
+        "React":["react","react.js"],
+        "Git and GitHub":["git","github","version control"],
+        "API testing with Postman":["postman","api testing"],
+        "Python programming":["python"],
+        "NumPy and Pandas":["numpy","pandas"],
+        "Statistics and probability":["statistics","probability"],
+        "Machine learning fundamentals":["machine learning","ml algorithms"],
+        "Model evaluation":["model evaluation","precision","recall","f1 score"],
+        "Deep learning basics":["deep learning","pytorch","tensorflow"],
+        "Software testing fundamentals":["software testing","quality assurance","qa"],
+        "Test case writing":["test cases","test case"],
+        "Manual testing":["manual testing"],
+        "Bug reporting":["bug reporting","defect tracking"],
+        "Accessibility basics":["accessibility","wcag"],
+        "Frontend testing":["frontend testing","jest","vitest"],
+        "Excel or spreadsheets":["excel","spreadsheets"],
+        "SQL queries":["sql","queries"],
+        "Business problem solving":["business analysis","business problem"],
+        "Dashboard storytelling":["dashboard","data storytelling"],
+        "Data visualization":["data visualization","tableau","power bi"],
+        "Pandas data analysis":["pandas","data cleaning"]
+      };
+      return dictionary.filter(skill => (aliases[skill] || [skill.toLowerCase()]).some(term => normalized.includes(term)));
+    }
+    document.querySelector("#ci-match-jd").addEventListener("click", () => {
+      const text = document.querySelector("#ci-jd-text").value.trim();
+      const out = document.querySelector("#ci-jd-result");
+      if (text.length < 40) {
+        out.innerHTML = "<h3>Please paste more of the job description</h3><p>Add the responsibilities and requirements section so the comparison has enough text to inspect.</p>";
+        return;
+      }
+      const detected = ciFindJobSkills(text);
+      const roleSkills = ciRoles[ciTargetRole.value].skills;
+      const relevant = detected.filter(skill => roleSkills.includes(skill));
+      const mine = ciSelectedSkills();
+      const present = relevant.filter(skill => mine.includes(skill));
+      const missing = relevant.filter(skill => !mine.includes(skill));
+      const unmatched = detected.filter(skill => !roleSkills.includes(skill));
+      out.innerHTML = '<h3>Job description comparison · '+ciRoles[ciTargetRole.value].name+'</h3><p>Found '+detected.length+' recognizable skill terms in the pasted text; '+relevant.length+' belong to the selected role checklist.</p><div class="ci-chips"><span class="ci-chip">'+present.length+' matched</span><span class="ci-chip">'+missing.length+' to develop</span></div><strong>Skills you marked and this JD mentions</strong><p>'+(present.length ? present.join(", ") : "No overlap marked yet.")+'</p><strong>Skills mentioned that you have not marked yet</strong><p>'+(missing.length ? missing.join(", ") : "No gaps found in the recognized role skills.")+'</p>'+(unmatched.length ? '<p class="ci-muted">Other recognized skills outside this role checklist: '+unmatched.join(", ")+'.</p>' : "")+'<p class="ci-muted">This is keyword matching, not semantic AI analysis. It may miss synonyms, context, seniority, required experience and skills outside the built-in dictionary. Review the original job description yourself.</p>';
+    });
+
+    function ciBuildRoadmap() {
+      const roleInfo = ciRoles[ciTargetRole.value];
+      const selected = ciSelectedSkills();
+      const missing = roleInfo.skills.filter(skill => !selected.includes(skill));
+      const plan = missing.slice(0, 8);
+      const out = document.querySelector("#ci-roadmap-output");
+      const saved = ciLoadProgress();
+      const taskKey = ciTargetRole.value + "-roadmap";
+      const done = Array.isArray(saved[taskKey]) ? saved[taskKey] : [];
+      if (!plan.length) {
+        out.innerHTML = '<div class="ci-result"><h3>All listed skills are marked</h3><p>Now focus on deeper practice, project evidence, interview questions and feedback from another person.</p></div>';
+        return;
+      }
+      const groups = [plan.slice(0,2),plan.slice(2,4),plan.slice(4,6),plan.slice(6,8)];
+      const labels = ["Week 1 · Build foundations","Week 2 · Practise with small tasks","Week 3 · Apply skills in a project","Week 4 · Review and show evidence"];
+      const html = groups.filter(group=>group.length).map((group, week) => '<div class="ci-result" style="margin-top:12px"><h3>'+labels[week]+'</h3>'+group.map(skill => {
+        const id = skill;
+        const checked = done.includes(id) ? " checked" : "";
+        return '<label class="ci-task"><input type="checkbox" data-ci-task="'+id.replace(/"/g,"&quot;")+'"'+checked+'><span><strong>'+skill+'</strong><br><span class="ci-muted">'+(ciResources[skill] || "Study the concept, practise it, and document what you learned.")+'</span></span></label>';
+      }).join("")+'</div>').join("");
+      out.innerHTML = '<div class="ci-progress"><strong id="ci-progress-label">'+done.filter(skill=>plan.includes(skill)).length+'/'+plan.length+' completed</strong><div class="ci-progress-track"><div class="ci-progress-fill" id="ci-progress-fill"></div></div></div>'+html+'<p class="ci-muted">This roadmap is a suggested sequence. Adjust the pace to your schedule and use free learning materials.</p>';
+      function updateProgress() {
+        const current = [...out.querySelectorAll("[data-ci-task]:checked")].map(el=>el.getAttribute("data-ci-task"));
+        const latest = ciLoadProgress();
+        latest[taskKey] = current;
+        ciSaveProgress(latest);
+        const count = current.filter(skill=>plan.includes(skill)).length;
+        const label = out.querySelector("#ci-progress-label");
+        const fill = out.querySelector("#ci-progress-fill");
+        if (label) label.textContent = count+"/"+plan.length+" completed";
+        if (fill) fill.style.width = Math.round(count/plan.length*100)+"%";
+      }
+      out.querySelectorAll("[data-ci-task]").forEach(el=>el.addEventListener("change",updateProgress));
+      const fill = out.querySelector("#ci-progress-fill");
+      if (fill) fill.style.width = Math.round(done.filter(skill=>plan.includes(skill)).length/plan.length*100)+"%";
+    }
+    document.querySelector("#ci-build-roadmap").addEventListener("click", ciBuildRoadmap);
+    ciTargetRole.addEventListener("change", () => {
+      document.querySelector("#ci-jd-result").innerHTML = '<h3>Role changed</h3><p>Compare the job description again for the newly selected target role.</p>';
+      document.querySelector("#ci-roadmap-output").innerHTML = '<p class="ci-muted">Generate a new roadmap for this role.</p>';
     });
 
     demoForm.addEventListener("submit", (event) => {
