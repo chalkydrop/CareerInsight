@@ -1578,7 +1578,30 @@
     ciTargetRole.addEventListener("change", ciRenderSkills);
     ciRenderSkills();
 
-    document.querySelector("#ci-discover").addEventListener("click", () => {
+    const ciCareerInterestLabels = {
+      software: "web development, backend, frontend, problem solving",
+      data: "data, analytics, statistics, business",
+      ai: "artificial intelligence, machine learning, python, data",
+      design: "frontend, user experience, design, web development",
+      systems: "software, quality, problem solving, automation",
+      people: "business, communication, problem solving"
+    };
+    function ciEscapeHtml(value) {
+      return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      })[char]);
+    }
+    async function ciRequestCareerAnalysis(interests, currentSkills, targetRole) {
+      const response = await fetch(ciApiBase + "/api/careers/analyze", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ interests, currentSkills, targetRole: targetRole || "" })
+      });
+      if (!response.ok) throw new Error(await ciReadApiError(response));
+      return response.json();
+    }
+
+    document.querySelector("#ci-discover").addEventListener("click", async () => {
       const interest = document.querySelector("#ci-interest").value;
       const strength = document.querySelector("#ci-strength").value;
       const stage = document.querySelector("#ci-stage").value;
@@ -1608,11 +1631,24 @@
         projects:"Improve one existing project so it clearly demonstrates the skills required by your target role.",
         applying:"Compare each job description with your evidence and tailor your resume honestly before applying."
       };
-      const cards = suggestions[interest].map((item, i) => '<article><strong>'+(i+1)+'. '+item[0]+'</strong><p>'+item[1]+'</p></article>').join("");
-      out.innerHTML = '<h3>Career paths to explore</h3><p>Based on the interests and strengths you selected—not a psychometric or validated aptitude test.</p>'+cards+'<div class="ci-roadmap"><article><strong>Your suggested first action</strong>'+strengthTip[strength]+'</article><article><strong>Based on your current stage</strong>'+stageTip[stage]+'</article></div>';
+      out.innerHTML = "<h3>Finding career paths...</h3><p>Contacting the Career Insight recommendation API.</p>";
+      try {
+        const result = await ciRequestCareerAnalysis(
+          ciCareerInterestLabels[interest],
+          document.querySelector("#ci-profile-skills").value.trim(),
+          ""
+        );
+        const cards = result.recommendations.slice(0, 3).map((item, i) =>
+          '<article><strong>'+(i+1)+'. '+ciEscapeHtml(item.role)+' · '+item.matchScore+'% keyword match</strong><p>'+ciEscapeHtml(item.description)+'</p><p><strong>Next step:</strong> '+ciEscapeHtml(item.nextStep)+'</p></article>'
+        ).join("");
+        out.innerHTML = '<h3>Career paths to explore</h3><p>Recommendations from the Spring Boot API, based on keyword overlap with your interests and any skills in your saved-profile form.</p>'+cards+'<p class="ci-muted">'+ciEscapeHtml(result.disclaimer)+'</p><div class="ci-roadmap"><article><strong>Your suggested first action</strong>'+ciEscapeHtml(strengthTip[strength])+'</article><article><strong>Based on your current stage</strong>'+ciEscapeHtml(stageTip[stage])+'</article></div>';
+      } catch (error) {
+        const cards = suggestions[interest].map((item, i) => '<article><strong>'+(i+1)+'. '+item[0]+'</strong><p>'+item[1]+'</p></article>').join("");
+        out.innerHTML = '<h3>Career paths to explore</h3><p>The backend recommendation service could not be reached, so these browser-based suggestions are shown instead.</p>'+cards+'<p class="ci-muted">'+ciEscapeHtml(error.message)+'</p><div class="ci-roadmap"><article><strong>Your suggested first action</strong>'+strengthTip[strength]+'</article><article><strong>Based on your current stage</strong>'+stageTip[stage]+'</article></div>';
+      }
     });
 
-    document.querySelector("#ci-assess").addEventListener("click", () => {
+    document.querySelector("#ci-assess").addEventListener("click", async () => {
       const roleInfo = ciRoles[ciTargetRole.value];
       const selected = [...ciSkillChecks.querySelectorAll("input:checked")].map(el => Number(el.value));
       const missing = roleInfo.skills.filter((skill, index) => !selected.includes(index));
@@ -1621,7 +1657,21 @@
       const gapMarkup = missing.length
         ? '<div class="ci-roadmap">'+missing.map((skill, index) => '<article><strong>Priority '+(index+1)+': '+skill+'</strong>'+(ciResources[skill] || "Find a beginner resource, practise the skill and add evidence to a project.")+'</article>').join("")+'</div>'
         : '<p>You marked every listed skill. Strengthen your evidence with projects, code samples, test results or work experience.</p>';
-      out.innerHTML = '<h3>'+roleInfo.name+' · '+coverage+'% skill coverage</h3><p>'+selected.length+' of '+roleInfo.skills.length+' listed skills marked as currently demonstrable. This is a self-assessment checklist, not a hiring probability or verified proficiency score.</p><div class="ci-chips">'+(selected.length ? selected.map(i=>'<span class="ci-chip">'+roleInfo.skills[i]+'</span>').join("") : '<span class="ci-muted">No skills marked yet</span>')+'</div><strong>Skills to work on next</strong>'+gapMarkup+'<p class="ci-muted">Tip: only mark a skill if you can explain it or show a practical example in an interview.</p>';
+      out.innerHTML = '<h3>'+roleInfo.name+' · '+coverage+'% self-assessed coverage</h3><p>'+selected.length+' of '+roleInfo.skills.length+' listed skills marked as currently demonstrable. This is a self-assessment checklist, not a hiring probability or verified proficiency score.</p><div class="ci-chips">'+(selected.length ? selected.map(i=>'<span class="ci-chip">'+ciEscapeHtml(roleInfo.skills[i])+'</span>').join("") : '<span class="ci-muted">No skills marked yet</span>')+'</div><strong>Skills to work on next</strong>'+gapMarkup+'<p class="ci-muted">Tip: only mark a skill if you can explain it or show a practical example in an interview.</p><div class="ci-result" id="ci-backend-career-result" style="margin-top:12px"><p>Checking the backend career profile...</p></div>';
+      const backendResult = document.querySelector("#ci-backend-career-result");
+      try {
+        const result = await ciRequestCareerAnalysis(
+          document.querySelector("#ci-profile-interests").value.trim(),
+          selected.map(i => roleInfo.skills[i]).join(", "),
+          roleInfo.name
+        );
+        const match = result.recommendations.find(item =>
+          item.role.toLowerCase() === roleInfo.name.toLowerCase()
+        ) || result.recommendations[0];
+        backendResult.innerHTML = '<h3>Backend skill-gap analysis</h3><p><strong>'+ciEscapeHtml(match.role)+' · '+match.matchScore+'% keyword match</strong></p><p><strong>Matched skills:</strong> '+(match.matchedSkills.length ? match.matchedSkills.map(ciEscapeHtml).join(", ") : "None detected")+'</p><p><strong>Skills not yet listed:</strong> '+(match.missingSkills.length ? match.missingSkills.map(ciEscapeHtml).join(", ") : "No catalogue gaps")+'</p><p><strong>Suggested next step:</strong> '+ciEscapeHtml(match.nextStep)+'</p><p class="ci-muted">'+ciEscapeHtml(result.disclaimer)+'</p>';
+      } catch (error) {
+        backendResult.innerHTML = '<p>Backend analysis is unavailable right now. Your browser-based skill checklist above is still available.</p><p class="ci-muted">'+ciEscapeHtml(error.message)+'</p>';
+      }
     });
 
 
