@@ -1130,6 +1130,64 @@
     </section>
 
 
+    <section id="ci-student-profile">
+      <div class="shell">
+        <div class="section-head">
+          <h2>Save your student profile.</h2>
+          <p>Create a profile to keep your career goal and current skills together. In this development version, submissions are sent to your locally running Spring Boot API.</p>
+        </div>
+        <div class="ci-tool">
+          <form id="ci-profile-form" class="ci-fields">
+            <div class="field-grid">
+              <div class="field">
+                <label for="ci-profile-name">Full name</label>
+                <input id="ci-profile-name" name="fullName" type="text" maxlength="100" autocomplete="name" required placeholder="Your full name">
+              </div>
+              <div class="field">
+                <label for="ci-profile-email">Email address</label>
+                <input id="ci-profile-email" name="email" type="email" maxlength="150" autocomplete="email" required placeholder="you@example.com">
+              </div>
+              <div class="field">
+                <label for="ci-profile-degree">Degree / course</label>
+                <input id="ci-profile-degree" name="degree" maxlength="120" placeholder="e.g. B.Tech AI & Data Science">
+              </div>
+              <div class="field">
+                <label for="ci-profile-year">Graduation year</label>
+                <input id="ci-profile-year" name="graduationYear" type="number" min="2020" max="2100" placeholder="e.g. 2027">
+              </div>
+            </div>
+            <div class="field">
+              <label for="ci-profile-goal">Career goal</label>
+              <select id="ci-profile-goal" name="careerGoal">
+                <option value="java">Java Full Stack Developer</option>
+                <option value="frontend">Frontend Developer</option>
+                <option value="data">Data Analyst</option>
+                <option value="ai">AI / Machine Learning Engineer</option>
+                <option value="qa">Software Tester / QA Engineer</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="ci-profile-interests">Interests</label>
+              <textarea id="ci-profile-interests" name="interests" rows="3" maxlength="2000" placeholder="What areas or types of work interest you?"></textarea>
+            </div>
+            <div class="field">
+              <label for="ci-profile-skills">Current skills</label>
+              <textarea id="ci-profile-skills" name="currentSkills" rows="3" maxlength="4000" placeholder="List skills you can currently demonstrate."></textarea>
+            </div>
+            <div class="ci-action-row">
+              <button class="button" type="submit">Save profile to API</button>
+              <button class="button secondary" type="button" id="ci-profile-lookup">Find profile by email</button>
+            </div>
+            <p class="ci-muted">Development note: this API currently runs on your computer. Do not enter sensitive personal information. Authentication and production hosting are not configured yet.</p>
+            <div class="ci-result" id="ci-profile-message" role="status" aria-live="polite">
+              <h3>Profile not submitted yet</h3>
+              <p>Start the Spring Boot backend locally, then save your profile here.</p>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
     <section id="ci-jd-analyzer">
       <div class="shell">
         <div class="section-head">
@@ -1676,6 +1734,101 @@
     ciTargetRole.addEventListener("change", () => {
       document.querySelector("#ci-jd-result").innerHTML = '<h3>Role changed</h3><p>Compare the job description again for the newly selected target role.</p>';
       document.querySelector("#ci-roadmap-output").innerHTML = '<p class="ci-muted">Generate a new roadmap for this role.</p>';
+    });
+
+    // Stage 4: connect student profile registration and lookup to the local Spring Boot API.
+    // Change this base URL only when a real hosted API has been configured.
+    const ciApiBase = "http://localhost:8080";
+    const ciProfileForm = document.querySelector("#ci-profile-form");
+    const ciProfileMessage = document.querySelector("#ci-profile-message");
+    const ciProfileEmail = document.querySelector("#ci-profile-email");
+
+    function ciShowProfileMessage(title, message) {
+      ciProfileMessage.innerHTML = "";
+      const heading = document.createElement("h3");
+      heading.textContent = title;
+      const paragraph = document.createElement("p");
+      paragraph.textContent = message;
+      ciProfileMessage.append(heading, paragraph);
+    }
+
+    async function ciReadApiError(response) {
+      const body = await response.text();
+      if (!body) return "The server returned HTTP " + response.status + ".";
+      try {
+        const parsed = JSON.parse(body);
+        if (parsed.message) return parsed.message;
+        if (parsed.detail) return parsed.detail;
+        if (parsed.errors) return Object.values(parsed.errors).join(" ");
+      } catch (error) {
+        // Use the response text below when the server did not return JSON.
+      }
+      return body.slice(0, 400);
+    }
+
+    ciProfileForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const graduationText = document.querySelector("#ci-profile-year").value.trim();
+      const payload = {
+        fullName: document.querySelector("#ci-profile-name").value.trim(),
+        email: ciProfileEmail.value.trim(),
+        degree: document.querySelector("#ci-profile-degree").value.trim(),
+        graduationYear: graduationText ? Number(graduationText) : null,
+        careerGoal: ciRoles[document.querySelector("#ci-profile-goal").value].name,
+        interests: document.querySelector("#ci-profile-interests").value.trim(),
+        currentSkills: document.querySelector("#ci-profile-skills").value.trim()
+      };
+
+      ciProfileMessage.textContent = "Saving profile...";
+      try {
+        const response = await fetch(ciApiBase + "/api/students", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        if (!response.ok) {
+          ciShowProfileMessage("Profile was not saved", await ciReadApiError(response));
+          return;
+        }
+        const saved = await response.json();
+        ciShowProfileMessage("Profile saved successfully", "Your profile was stored by the local API. Profile ID: " + saved.id + ". You can look it up using the same email address.");
+      } catch (error) {
+        ciShowProfileMessage("Could not reach the API", "Make sure the Spring Boot backend is running at " + ciApiBase + " and open this website through VS Code Live Server (not file://).");
+      }
+    });
+
+    document.querySelector("#ci-profile-lookup").addEventListener("click", async () => {
+      const email = ciProfileEmail.value.trim();
+      if (!email) {
+        ciShowProfileMessage("Email required", "Enter the email address used when the profile was saved.");
+        ciProfileEmail.focus();
+        return;
+      }
+      ciProfileMessage.textContent = "Looking up profile...";
+      try {
+        const response = await fetch(ciApiBase + "/api/students/lookup?email=" + encodeURIComponent(email));
+        if (response.status === 404) {
+          ciShowProfileMessage("No profile found", "There is no saved profile for this email address in the current local database.");
+          return;
+        }
+        if (!response.ok) {
+          ciShowProfileMessage("Lookup failed", await ciReadApiError(response));
+          return;
+        }
+        const profile = await response.json();
+        document.querySelector("#ci-profile-name").value = profile.fullName || "";
+        document.querySelector("#ci-profile-degree").value = profile.degree || "";
+        document.querySelector("#ci-profile-year").value = profile.graduationYear || "";
+        document.querySelector("#ci-profile-interests").value = profile.interests || "";
+        document.querySelector("#ci-profile-skills").value = profile.currentSkills || "";
+        const goalOption = [...document.querySelector("#ci-profile-goal").options].find(option =>
+          ciRoles[option.value].name === profile.careerGoal
+        );
+        if (goalOption) document.querySelector("#ci-profile-goal").value = goalOption.value;
+        ciShowProfileMessage("Profile found", "Loaded profile ID " + profile.id + " for " + profile.fullName + ". Email addresses are not changed by the profile update endpoint.");
+      } catch (error) {
+        ciShowProfileMessage("Could not reach the API", "Make sure the Spring Boot backend is running at " + ciApiBase + " and open this website through VS Code Live Server (not file://).");
+      }
     });
 
     demoForm.addEventListener("submit", (event) => {
