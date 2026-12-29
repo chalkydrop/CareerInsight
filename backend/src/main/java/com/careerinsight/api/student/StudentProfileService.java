@@ -4,6 +4,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.List;
+
 @Service
 public class StudentProfileService {
 
@@ -24,6 +26,31 @@ public class StudentProfileService {
         StudentProfile profile = new StudentProfile(
                 request.fullName().trim(),
                 request.email().trim().toLowerCase(),
+                request.degree(),
+                request.graduationYear(),
+                request.careerGoal(),
+                request.interests(),
+                request.currentSkills()
+        );
+
+        return StudentProfileResponse.from(repository.save(profile));
+    }
+
+
+    public List<StudentProfileResponse> getAll() {
+        return repository.findAll().stream()
+                .map(StudentProfileResponse::from)
+                .toList();
+    }
+
+    public StudentProfileResponse update(Long id, StudentProfileRequest request) {
+        StudentProfile profile = repository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Student profile not found."
+                ));
+
+        profile.update(
+                request.fullName().trim(),
                 request.degree(),
                 request.graduationYear(),
                 request.careerGoal(),
