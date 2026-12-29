@@ -66,7 +66,9 @@ Do not commit passwords or an `.env` file. The MySQL profile reads credentials f
 ### Student profiles
 
 - `POST /api/students` — create a profile
+- `GET /api/students` — list all registered profiles (development endpoint; authentication is not implemented yet)
 - `GET /api/students/{id}` — retrieve by numeric ID
+- `PUT /api/students/{id}` — update profile details (email remains unchanged)
 - `GET /api/students/lookup?email=student@example.com` — retrieve by email
 
 Example request:
@@ -83,7 +85,15 @@ Example request:
 }
 ```
 
-The create endpoint returns the saved profile with its generated ID and creation time.
+The create endpoint returns the saved profile with its generated ID and creation time. The update request uses the same JSON shape; the email field is validated but the stored email is not changed.
+
+## Run the automated tests
+
+```bash
+mvn test
+```
+
+The integration tests cover the health endpoint, profile registration and retrieval, duplicate email rejection, and invalid email validation.
 
 ## Current limitations
 
