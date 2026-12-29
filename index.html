@@ -804,6 +804,24 @@
       font-size: 0.92rem;
     }
 
+
+    .ci-tool { padding: 24px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+    .ci-tool-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 18px; align-items: start; }
+    .ci-fields { display: grid; gap: 13px; }
+    .ci-result { padding: 18px; border: 1px solid var(--line); border-radius: 8px; background: #f8fbfc; }
+    .ci-result h3 { margin: 0 0 8px; }
+    .ci-result p { color: var(--muted); margin: 0 0 12px; }
+    .ci-chips { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0; }
+    .ci-chip { padding:6px 10px; border-radius:999px; background:var(--blue-soft); color:var(--accent-dark); font-size:.82rem; font-weight:750; }
+    .ci-checks { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+    .ci-check { display:flex; gap:8px; align-items:center; padding:10px; border:1px solid var(--line); border-radius:8px; background:#fff; font-size:.9rem; }
+    .ci-check input { width:16px; height:16px; accent-color:var(--accent); }
+    .ci-roadmap { display:grid; gap:9px; margin-top:12px; }
+    .ci-roadmap article { padding:12px; border-left:3px solid var(--accent); background:#fff; border-radius:4px; }
+    .ci-roadmap strong { display:block; margin-bottom:3px; }
+    .ci-muted { color:var(--muted); font-size:.88rem; }
+    @media (max-width: 700px) { .ci-tool-grid,.ci-checks { grid-template-columns:1fr; } }
+
     @media (max-width: 960px) {
       .hero-grid,
       .role-grid,
@@ -936,11 +954,11 @@
             </div>
             <div class="upload-box" id="resume-status">
               <strong>Upload resume.pdf to start</strong>
-              <span>Demo extraction will show skills, role fit, and improvement guidance.</span>
+              <span>This preview does not read the file yet. Use the skill checklist below to assess your current skills.</span>
             </div>
           <div class="analyzer-actions">
             <button class="button" id="analyze-btn" type="button">Analyze for role</button>
-              <span class="ghost-note" id="analysis-note" aria-live="polite">Preview mode: upload stays on your device.</span>
+              <span class="ghost-note" id="analysis-note" aria-live="polite">Resume file selection only in this version; automated parsing is not connected yet.</span>
             </div>
             <div class="readiness">
               <div class="ring" id="fit-ring" aria-label="Role fit score 76 percent"><span id="fit-score">76%</span></div>
@@ -1019,6 +1037,83 @@
               <li><span class="check">✓</span><span>Mock interviews and project reviews</span></li>
             </ul>
           </article>
+        </div>
+      </div>
+    </section>
+
+
+    <section id="career-discovery">
+      <div class="shell">
+        <div class="section-head">
+          <h2>Start wherever you are in your career journey.</h2>
+          <p>Explore career directions if you're unsure, or assess your skills if you already have a target role. Your answers are processed in this browser in this first version.</p>
+        </div>
+        <div class="ci-tool-grid">
+          <div class="ci-tool">
+            <span class="eyebrow">Path 1 · Career discovery</span>
+            <h3>Find career paths worth exploring</h3>
+            <p class="ci-muted">Tell us what you enjoy. This is a starting recommendation, not a final career decision.</p>
+            <div class="ci-fields">
+              <div class="field"><label for="ci-interest">Which kind of work interests you most?</label>
+                <select id="ci-interest">
+                  <option value="">Choose an interest</option>
+                  <option value="software">Building apps, websites and software</option>
+                  <option value="data">Finding patterns and insights in data</option>
+                  <option value="ai">Building intelligent systems and AI</option>
+                  <option value="design">Designing useful digital experiences</option>
+                  <option value="systems">Working with networks, systems and infrastructure</option>
+                  <option value="people">Helping people, coordinating and solving business problems</option>
+                </select>
+              </div>
+              <div class="field"><label for="ci-strength">What is your strongest starting point?</label>
+                <select id="ci-strength">
+                  <option value="">Choose a strength</option>
+                  <option value="coding">Coding and logical problem-solving</option>
+                  <option value="analysis">Analysis, maths and working with data</option>
+                  <option value="creativity">Creativity and visual thinking</option>
+                  <option value="communication">Communication and collaboration</option>
+                  <option value="technology">Exploring and troubleshooting technology</option>
+                </select>
+              </div>
+              <div class="field"><label for="ci-stage">Where are you currently?</label>
+                <select id="ci-stage">
+                  <option value="student">Studying / exploring</option>
+                  <option value="beginner">Beginner with a few skills</option>
+                  <option value="projects">Have projects or internship experience</option>
+                  <option value="applying">Already applying for jobs</option>
+                </select>
+              </div>
+              <button class="button" id="ci-discover" type="button">Explore my career paths</button>
+            </div>
+            <div class="ci-result" id="ci-discovery-result" aria-live="polite" style="margin-top:16px">
+              <h3>Your career suggestions will appear here</h3>
+              <p>Choose your interests and strengths, then explore suggested roles and the skills they commonly require.</p>
+            </div>
+          </div>
+          <div class="ci-tool">
+            <span class="eyebrow">Path 2 · Career readiness</span>
+            <h3>Measure your current skill coverage</h3>
+            <p class="ci-muted">Choose a target role and tick only the skills you can currently demonstrate. This is a transparent checklist, not an AI or recruiter score.</p>
+            <div class="ci-fields">
+              <div class="field"><label for="ci-target-role">Your target role</label>
+                <select id="ci-target-role">
+                  <option value="java">Java Full Stack Developer</option>
+                  <option value="frontend">Frontend Developer</option>
+                  <option value="data">Data Analyst</option>
+                  <option value="ai">AI / Machine Learning Engineer</option>
+                  <option value="qa">Software Tester / QA Engineer</option>
+                </select>
+              </div>
+              <div class="field"><label>Which of these can you demonstrate today?</label>
+                <div class="ci-checks" id="ci-skill-checks"></div>
+              </div>
+              <button class="button" id="ci-assess" type="button">Build my skill-gap report</button>
+            </div>
+            <div class="ci-result" id="ci-readiness-result" aria-live="polite" style="margin-top:16px">
+              <h3>Your skill-gap report will appear here</h3>
+              <p>Select your target role, mark your demonstrated skills and generate your next steps.</p>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -1327,6 +1422,101 @@
     role.addEventListener("change", updateAnalysis);
     resume.addEventListener("change", updateAnalysis);
     analyze.addEventListener("click", updateAnalysis);
+
+
+    // Career Insight Stage 1: transparent, browser-based discovery and skill-gap tools.
+    const ciRoles = {
+      java: { name:"Java Full Stack Developer", skills:["Core Java and OOP","SQL and database design","Spring Boot","REST API development","HTML, CSS and JavaScript","React fundamentals","Git and GitHub","API testing with Postman"] },
+      frontend: { name:"Frontend Developer", skills:["HTML and semantic structure","CSS and responsive design","JavaScript fundamentals","React","REST API integration","Git and GitHub","Accessibility basics","Frontend testing"] },
+      data: { name:"Data Analyst", skills:["Excel or spreadsheets","SQL queries","Python fundamentals","Pandas data analysis","Statistics basics","Data visualization","Dashboard storytelling","Business problem solving"] },
+      ai: { name:"AI / Machine Learning Engineer", skills:["Python programming","NumPy and Pandas","Statistics and probability","Machine learning fundamentals","Model evaluation","Deep learning basics","Working with APIs","Model deployment basics"] },
+      qa: { name:"Software Tester / QA Engineer", skills:["Software testing fundamentals","Test case writing","Manual testing","Bug reporting","SQL basics","API testing with Postman","Test planning","Automation testing basics"] }
+    };
+    const ciResources = {
+      "Core Java and OOP":"Practice classes, inheritance, interfaces and collections; build a small console application.",
+      "SQL and database design":"Practice SELECT, JOIN, GROUP BY and schema design using a sample database.",
+      "Spring Boot":"Build a CRUD REST API and connect it to a relational database.",
+      "REST API development":"Create endpoints with validation, status codes and clear error responses.",
+      "HTML and semantic structure":"Rebuild a page using semantic HTML and accessible form labels.",
+      "CSS and responsive design":"Make a mobile-first page and test it at multiple screen widths.",
+      "JavaScript fundamentals":"Practice arrays, objects, functions, DOM updates and async fetch.",
+      "React":"Build a small component-based app with forms and state.",
+      "Git and GitHub":"Create a repository with a useful README and meaningful commits.",
+      "API testing with Postman":"Create a collection covering success, validation and error cases.",
+      "Python programming":"Write small scripts using functions, data structures and file handling.",
+      "Pandas data analysis":"Clean a public CSV dataset and explain three findings.",
+      "Statistics basics":"Review distributions, averages, variance and sampling.",
+      "Data visualization":"Create a dashboard with a clear question and written insights.",
+      "Machine learning fundamentals":"Train and evaluate a baseline classification or regression model.",
+      "Model evaluation":"Compare suitable metrics and explain false positives and false negatives.",
+      "Deep learning basics":"Build a small neural-network experiment and document its limitations.",
+      "Software testing fundamentals":"Write test scenarios from a short feature specification.",
+      "Test case writing":"Create positive, negative and boundary test cases.",
+      "Manual testing":"Test a form or workflow and record reproducible defects.",
+      "Bug reporting":"Write clear steps, expected result, actual result and severity.",
+      "Accessibility basics":"Check keyboard navigation, labels, contrast and semantic elements.",
+      "Frontend testing":"Test loading, empty, error and success states.",
+      "Excel or spreadsheets":"Practice formulas, sorting, filtering and pivot tables.",
+      "SQL queries":"Solve query exercises using joins, aggregation and subqueries.",
+      "Business problem solving":"Turn a business question into measurable metrics and a short recommendation.",
+      "Dashboard storytelling":"Present a finding, supporting evidence and an action in one dashboard."
+    };
+    const ciSkillChecks = document.querySelector("#ci-skill-checks");
+    const ciTargetRole = document.querySelector("#ci-target-role");
+    function ciRenderSkills() {
+      const roleInfo = ciRoles[ciTargetRole.value];
+      ciSkillChecks.innerHTML = roleInfo.skills.map((skill, index) =>
+        '<label class="ci-check"><input type="checkbox" value="' + index + '"> <span>' + skill + '</span></label>'
+      ).join("");
+    }
+    ciTargetRole.addEventListener("change", ciRenderSkills);
+    ciRenderSkills();
+
+    document.querySelector("#ci-discover").addEventListener("click", () => {
+      const interest = document.querySelector("#ci-interest").value;
+      const strength = document.querySelector("#ci-strength").value;
+      const stage = document.querySelector("#ci-stage").value;
+      const out = document.querySelector("#ci-discovery-result");
+      if (!interest || !strength) {
+        out.innerHTML = "<h3>Two answers needed</h3><p>Please choose your work interest and strongest starting point so the suggestions have some context.</p>";
+        return;
+      }
+      const suggestions = {
+        software:[["Java Full Stack Developer","Builds the user interface, backend services and database-connected applications."],["Frontend Developer","Creates accessible, responsive interfaces for websites and apps."]],
+        data:[["Data Analyst","Uses SQL, spreadsheets and visualization to answer business questions."],["Business Intelligence Analyst","Builds reports and dashboards that help teams make decisions."]],
+        ai:[["AI / Machine Learning Engineer","Builds and evaluates models and integrates them into useful applications."],["Data Scientist","Uses statistics, programming and experiments to understand data and build predictive models."]],
+        design:[["UI/UX Designer","Researches user needs and designs clear, usable digital experiences."],["Frontend Developer","Turns interface designs into working web experiences."]],
+        systems:[["Cloud / Systems Support Engineer","Helps operate, monitor and troubleshoot technical infrastructure."],["QA Engineer","Checks software quality through structured testing and defect investigation."]],
+        people:[["Business Analyst","Connects user and business needs with practical software or process solutions."],["Product / Project Coordinator","Helps teams plan work, communicate and deliver products."]]
+      };
+      const strengthTip = {
+        coding:"Start with a small project that demonstrates problem-solving and clean implementation.",
+        analysis:"Use a real dataset or business question and explain your findings with evidence.",
+        creativity:"Create a small portfolio case study and explain the decisions behind your design.",
+        communication:"Build examples of documentation, presentations or collaborative project work.",
+        technology:"Document a troubleshooting exercise or a practical system you configured."
+      };
+      const stageTip = {
+        student:"Explore two roles before committing. Speak with seniors or professionals and try a beginner task in each.",
+        beginner:"Choose one role for a short learning sprint and build a small proof-of-skill project.",
+        projects:"Improve one existing project so it clearly demonstrates the skills required by your target role.",
+        applying:"Compare each job description with your evidence and tailor your resume honestly before applying."
+      };
+      const cards = suggestions[interest].map((item, i) => '<article><strong>'+(i+1)+'. '+item[0]+'</strong><p>'+item[1]+'</p></article>').join("");
+      out.innerHTML = '<h3>Career paths to explore</h3><p>Based on the interests and strengths you selected—not a psychometric or validated aptitude test.</p>'+cards+'<div class="ci-roadmap"><article><strong>Your suggested first action</strong>'+strengthTip[strength]+'</article><article><strong>Based on your current stage</strong>'+stageTip[stage]+'</article></div>';
+    });
+
+    document.querySelector("#ci-assess").addEventListener("click", () => {
+      const roleInfo = ciRoles[ciTargetRole.value];
+      const selected = [...ciSkillChecks.querySelectorAll("input:checked")].map(el => Number(el.value));
+      const missing = roleInfo.skills.filter((skill, index) => !selected.includes(index));
+      const coverage = Math.round((selected.length / roleInfo.skills.length) * 100);
+      const out = document.querySelector("#ci-readiness-result");
+      const gapMarkup = missing.length
+        ? '<div class="ci-roadmap">'+missing.map((skill, index) => '<article><strong>Priority '+(index+1)+': '+skill+'</strong>'+(ciResources[skill] || "Find a beginner resource, practise the skill and add evidence to a project.")+'</article>').join("")+'</div>'
+        : '<p>You marked every listed skill. Strengthen your evidence with projects, code samples, test results or work experience.</p>';
+      out.innerHTML = '<h3>'+roleInfo.name+' · '+coverage+'% skill coverage</h3><p>'+selected.length+' of '+roleInfo.skills.length+' listed skills marked as currently demonstrable. This is a self-assessment checklist, not a hiring probability or verified proficiency score.</p><div class="ci-chips">'+(selected.length ? selected.map(i=>'<span class="ci-chip">'+roleInfo.skills[i]+'</span>').join("") : '<span class="ci-muted">No skills marked yet</span>')+'</div><strong>Skills to work on next</strong>'+gapMarkup+'<p class="ci-muted">Tip: only mark a skill if you can explain it or show a practical example in an interview.</p>';
+    });
 
     demoForm.addEventListener("submit", (event) => {
       event.preventDefault();
