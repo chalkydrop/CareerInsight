@@ -87,14 +87,32 @@ Example request:
 
 The create endpoint returns the saved profile with its generated ID and creation time. The update request uses the same JSON shape; the email field is validated but the stored email is not changed.
 
+### Career analysis
+
+- `POST /api/careers/analyze` — returns five rule-based career recommendations, matched interests and skills, missing skills, a match score, and one suggested next step.
+
+Example request:
+
+```json
+{
+  "interests": "backend, databases, web development",
+  "currentSkills": "Java, SQL, MySQL",
+  "targetRole": "Java Full Stack Developer"
+}
+```
+
+The response identifies its method as keyword matching. Scores are based only on exact keyword overlap with the built-in career profiles; they are not verified skill ratings, aptitude results, or hiring probabilities. The target role is moved to the top when it matches a supported role name or career key.
+
+Supported career keys: `java-full-stack`, `frontend-developer`, `data-analyst`, `ai-ml-engineer`, and `qa-engineer`.
+
 ## Run the automated tests
 
 ```bash
 mvn test
 ```
 
-The integration tests cover the health endpoint, profile registration and retrieval, duplicate email rejection, and invalid email validation.
+The integration tests cover the health endpoint, profile registration and retrieval, duplicate email rejection, invalid email validation, career recommendation output, and empty-profile handling.
 
 ## Current limitations
 
-This is the first backend milestone, not the complete platform. Authentication, resume parsing, assessments, job-description matching, roadmap persistence and deployment are not implemented yet. The current website's browser-only tools remain separate until the API integration stage.
+This is an early backend milestone, not the complete platform. Authentication, real resume parsing, verified assessments, semantic job-description matching, persisted learning roadmaps and deployment are not implemented yet. Career recommendations currently use a small editable keyword catalogue and should be treated as guidance. The current website's browser-only tools remain separate until the API integration stage.
