@@ -941,7 +941,7 @@
         <aside class="app-card" id="students" aria-label="Resume analyzer preview">
           <div class="app-top">
             <strong>Resume-to-role analyzer</strong>
-            <span class="pill">Demo result</span>
+            <span class="pill">Live resume analysis</span>
           </div>
           <div class="analyzer">
             <div class="field-grid">
@@ -964,18 +964,18 @@
               <input id="resume" type="file" accept=".pdf,.doc,.docx" aria-label="Upload resume" />
             </div>
             <div class="upload-box" id="resume-status">
-              <strong>Upload resume.pdf to start</strong>
-              <span>This preview does not read the file yet. Use the skill checklist below to assess your current skills.</span>
+              <strong>Select a PDF, DOC, or DOCX resume</strong>
+              <span>Your file will be sent to the local Spring Boot API for text extraction and skill matching.</span>
             </div>
           <div class="analyzer-actions">
             <button class="button" id="analyze-btn" type="button">Analyze for role</button>
-              <span class="ghost-note" id="analysis-note" aria-live="polite">Resume file selection only in this version; automated parsing is not connected yet.</span>
+              <span class="ghost-note" id="analysis-note" aria-live="polite">Choose a resume and click Analyze for role. Maximum file size: 10 MB.</span>
             </div>
             <div class="readiness">
-              <div class="ring" id="fit-ring" aria-label="Role fit score 76 percent"><span id="fit-score">76%</span></div>
+              <div class="ring" id="fit-ring" aria-label="No resume analyzed"><span id="fit-score">--</span></div>
               <div>
-                <h2 id="fit-title">Good base, not interview-ready yet</h2>
-                <p id="fit-summary">Strong project stack, but needs system design basics, unit testing, and deployment practice for backend startup roles.</p>
+                <h2 id="fit-title">Your results will appear here</h2>
+                <p id="fit-summary">Upload your resume to see detected skills and role-specific gaps. The score will represent keyword coverage only.</p>
               </div>
             </div>
             <div class="gap-list">
@@ -994,6 +994,7 @@
                 <span class="tag" id="gap-two-tag">2 weeks</span>
               </div>
             </div>
+            <div id="resume-details" class="gap-list" aria-live="polite"></div>
           </div>
         </aside>
       </div>
@@ -1507,26 +1508,94 @@
     const gapTwoCopy = document.querySelector("#gap-two-copy");
     const gapTwoTag = document.querySelector("#gap-two-tag");
 
-    function updateAnalysis() {
-      const data = roleData[role.value];
-      const fileName = resume.files[0] ? resume.files[0].name : "sample-resume.pdf";
-      status.innerHTML = `<strong>${fileName} analyzed for ${role.options[role.selectedIndex].text}</strong><span>Skills extracted: ${data.skills}</span>`;
-      note.textContent = "Analysis refreshed. Next step: join a matching learning circle and apply to startup roles.";
-      score.textContent = `${data.score}%`;
-      ring.style.background = `conic-gradient(var(--green) 0 ${data.score}%, #e5edf2 ${data.score}% 100%)`;
-      ring.setAttribute("aria-label", `Role fit score ${data.score} percent`);
-      fitTitle.textContent = data.title;
-      fitSummary.textContent = data.summary;
-      gapOneTitle.textContent = data.gaps[0][0];
-      gapOneCopy.textContent = data.gaps[0][1];
-      gapOneTag.textContent = data.gaps[0][2];
-      gapTwoTitle.textContent = data.gaps[1][0];
-      gapTwoCopy.textContent = data.gaps[1][1];
-      gapTwoTag.textContent = data.gaps[1][2];
+    const resumeDetails = document.querySelector("#resume-details");
+
+    function addResumeResultGroup(title, items) {
+      const group = document.createElement("div");
+      group.className = "gap";
+      const content = document.createElement("div");
+      const heading = document.createElement("strong");
+      heading.textContent = title;
+      const values = document.createElement("span");
+      values.textContent = items.length ? items.join(", ") : "None detected";
+      content.append(heading, values);
+      group.append(content);
+      resumeDetails.append(group);
     }
 
-    role.addEventListener("change", updateAnalysis);
-    resume.addEventListener("change", updateAnalysis);
+    async function updateAnalysis() {
+      const file = resume.files && resume.files[0];
+      if (!file) {
+        note.textContent = "Please select a PDF, DOC, or DOCX resume first.";
+        status.textContent = "No resume selected.";
+        return;
+      }
+      if (file.size > 10 * 1024 * 1024) {
+        note.textContent = "The selected file is larger than 10 MB. Please choose a smaller file.";
+        return;
+      }
+
+      analyze.disabled = true;
+      analyze.textContent = "Analyzing...";
+      note.textContent = "Uploading resume to your local API and extracting text...";
+      status.textContent = "Reading " + file.name + "...";
+      resumeDetails.replaceChildren();
+
+      try {
+        const formData = new FormData();
+        formData.append("file", file);
+        formData.append("targetRole", role.value);
+
+        const response = await fetch("http://localhost:8080/api/resumes/analyze", {
+          method: "POST",
+          body: formData
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          throw new Error(result.message || result.error || "Resume analysis failed. Check that the Spring Boot API is running.");
+        }
+
+        status.textContent = result.fileName + " analyzed for " + result.targetRole;
+        note.textContent = "Analysis completed using extracted resume text. Check the detected skills below.";
+        score.textContent = result.matchScore + "%";
+        ring.style.background = "conic-gradient(var(--green) 0 " + result.matchScore + "%, #e5edf2 " + result.matchScore + "% 100%)";
+        ring.setAttribute("aria-label", "Keyword coverage " + result.matchScore + " percent");
+        fitTitle.textContent = result.matchScore >= 70 ? "Strong keyword coverage" : result.matchScore >= 40 ? "Some relevant skills detected" : "More role-specific evidence needed";
+        fitSummary.textContent = result.matchedSkills.length + " of the role's " + (result.matchedSkills.length + result.missingSkills.length) + " tracked skills were found in the extracted resume text.";
+        gapOneTitle.textContent = result.missingSkills[0] || "No missing tracked skills";
+        gapOneCopy.textContent = result.missingSkills.length ? "This skill was not detected in the resume text. Add it only if you genuinely have this experience." : "All tracked skills for this role were detected.";
+        gapOneTag.textContent = result.missingSkills.length ? "Not detected" : "Covered";
+        gapTwoTitle.textContent = result.missingSkills[1] || "Review extracted skills";
+        gapTwoCopy.textContent = result.missingSkills[1] ? "Consider adding a clear project or experience example if you have this skill." : "Check the detected skills below and confirm they accurately represent your experience.";
+        gapTwoTag.textContent = result.missingSkills.length > 1 ? "Not detected" : "Review";
+        addResumeResultGroup("Skills detected in resume", result.extractedSkills || []);
+        addResumeResultGroup("Skills matched to this role", result.matchedSkills || []);
+        addResumeResultGroup("Skills not detected for this role", result.missingSkills || []);
+        const disclaimer = document.createElement("p");
+        disclaimer.className = "ghost-note";
+        disclaimer.textContent = result.disclaimer || "Keyword matching is a basic guide, not a measure of proficiency or hiring probability.";
+        resumeDetails.append(disclaimer);
+      } catch (error) {
+        note.textContent = error.message;
+        status.textContent = "Could not analyze this resume.";
+        fitTitle.textContent = "Analysis unavailable";
+        fitSummary.textContent = "Check that the backend is running on http://localhost:8080, then try again.";
+        score.textContent = "--";
+        ring.style.background = "conic-gradient(#e5edf2 0 100%)";
+        ring.setAttribute("aria-label", "No analysis available");
+      } finally {
+        analyze.disabled = false;
+        analyze.textContent = "Analyze for role";
+      }
+    }
+
+    resume.addEventListener("change", () => {
+      const file = resume.files && resume.files[0];
+      if (file) {
+        status.textContent = "Selected: " + file.name + ". Click Analyze for role to extract its contents.";
+        note.textContent = "The file has been selected but has not been analyzed yet.";
+      }
+    });
     analyze.addEventListener("click", updateAnalysis);
 
 
