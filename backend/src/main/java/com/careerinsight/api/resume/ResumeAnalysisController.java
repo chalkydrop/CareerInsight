@@ -1,6 +1,7 @@
 package com.careerinsight.api.resume;
 
 import org.apache.tika.Tika;
+import org.apache.tika.exception.TikaException;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -37,7 +38,13 @@ public class ResumeAnalysisController {
             throw new IllegalArgumentException("Supported formats are PDF, DOC, and DOCX.");
         }
 
-        String extractedText = tika.parseToString(file.getInputStream());
+        String extractedText;
+        try {
+            extractedText = tika.parseToString(file.getInputStream());
+        } catch (TikaException e) {
+            throw new IllegalArgumentException("The resume could not be parsed. Please upload a valid text-based PDF, DOC, or DOCX file.", e);
+        }
+
         if (extractedText == null || extractedText.isBlank()) {
             throw new IllegalArgumentException("No readable text was found. If this is a scanned PDF, run OCR first or upload a text-based PDF/DOCX.");
         }
