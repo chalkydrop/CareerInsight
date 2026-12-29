@@ -20,6 +20,19 @@ public class StudentProfileController {
         return service.create(request);
     }
 
+    @GetMapping
+    public java.util.List<StudentProfileResponse> getAll() {
+        return service.getAll();
+    }
+
+    @PutMapping("/{id}")
+    public StudentProfileResponse update(
+            @PathVariable Long id,
+            @Valid @RequestBody StudentProfileRequest request
+    ) {
+        return service.update(id, request);
+    }
+
     @GetMapping("/{id}")
     public StudentProfileResponse getById(@PathVariable Long id) {
         return service.getById(id);
