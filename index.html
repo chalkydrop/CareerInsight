@@ -1,0 +1,1338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SkillBridge AI | Career Readiness and Startup Hiring</title>
+  <meta name="description" content="SkillBridge AI helps students analyze resumes, close role-specific skill gaps, join learning circles, and connect with startup recruiters looking for verified junior talent." />
+  <meta name="theme-color" content="#0f6d7a" />
+  <meta property="og:title" content="SkillBridge AI | Career Readiness and Startup Hiring" />
+  <meta property="og:description" content="Upload a resume, choose a target role, get skill-gap guidance, and connect with startup recruiters and peer learning circles." />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230f6d7a'/%3E%3Ctext x='50%25' y='56%25' text-anchor='middle' font-family='Arial' font-size='26' font-weight='700' fill='white'%3ESB%3C/text%3E%3C/svg%3E" />
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #16222c;
+      --muted: #5f6d79;
+      --line: #dbe5eb;
+      --soft: #f4f8fa;
+      --panel: #ffffff;
+      --accent: #0f6d7a;
+      --accent-dark: #0a4650;
+      --green: #1a9a6d;
+      --gold: #d69222;
+      --red: #d45757;
+      --blue-soft: #e7f4f6;
+      --green-soft: #e8f7f0;
+      --gold-soft: #fff3da;
+      --shadow: 0 18px 44px rgba(22, 34, 44, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background: var(--soft);
+      line-height: 1.5;
+    }
+
+    :focus-visible {
+      outline: 3px solid rgba(15, 109, 122, 0.35);
+      outline-offset: 3px;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    .shell {
+      width: min(1180px, calc(100% - 40px));
+      margin: 0 auto;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: 16px;
+      top: -48px;
+      z-index: 40;
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: var(--accent-dark);
+      color: #fff;
+      font-weight: 800;
+    }
+
+    .skip-link:focus {
+      top: 14px;
+    }
+
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      border-bottom: 1px solid rgba(219, 229, 235, 0.88);
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(16px);
+    }
+
+    .nav-inner {
+      min-height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 850;
+    }
+
+    .brand-mark {
+      width: 40px;
+      height: 40px;
+      display: grid;
+      place-items: center;
+      border-radius: 8px;
+      color: #fff;
+      background: linear-gradient(135deg, var(--accent), #1c8a70);
+      font-weight: 900;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .nav-cta {
+      min-height: 40px;
+      padding: 0 14px;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      font-weight: 800;
+    }
+
+    .hero {
+      padding: 70px 0 58px;
+      border-bottom: 1px solid var(--line);
+      background:
+        linear-gradient(110deg, rgba(244, 248, 250, 0.97), rgba(244, 248, 250, 0.72)),
+        url("https://images.unsplash.com/photo-1556761175-b413da4baf72?auto=format&fit=crop&w=1800&q=80") center/cover;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(360px, 0.86fr);
+      align-items: center;
+      gap: 46px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 11px;
+      border: 1px solid rgba(15, 109, 122, 0.24);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.82);
+      color: var(--accent-dark);
+      font-size: 0.84rem;
+      font-weight: 800;
+    }
+
+    h1 {
+      max-width: 780px;
+      margin: 22px 0 18px;
+      font-size: clamp(2.55rem, 5vw, 5.25rem);
+      line-height: 0.98;
+      letter-spacing: 0;
+    }
+
+    .hero-copy {
+      max-width: 700px;
+      margin: 0 0 30px;
+      color: #334653;
+      font-size: 1.16rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .button {
+      min-height: 46px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 18px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 820;
+      box-shadow: 0 12px 26px rgba(15, 109, 122, 0.23);
+      cursor: pointer;
+      transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease;
+    }
+
+    .button:hover {
+      transform: translateY(-1px);
+      background: var(--accent-dark);
+    }
+
+    .button.secondary {
+      background: #fff;
+      color: var(--accent-dark);
+      border-color: var(--line);
+      box-shadow: none;
+    }
+
+    .button.secondary:hover {
+      background: #f8fbfc;
+      color: var(--accent-dark);
+    }
+
+    .mini-proof {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 32px;
+    }
+
+    .proof {
+      padding: 16px;
+      border: 1px solid rgba(219, 229, 235, 0.95);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.84);
+    }
+
+    .proof strong {
+      display: block;
+      font-size: 1.45rem;
+      line-height: 1;
+    }
+
+    .proof span {
+      display: block;
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .app-card {
+      border: 1px solid rgba(219, 229, 235, 0.96);
+      border-radius: 8px;
+      background: #fff;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .app-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 16px;
+      border-bottom: 1px solid var(--line);
+      background: #fbfdfe;
+    }
+
+    .app-top strong {
+      font-size: 0.98rem;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--green-soft);
+      color: #08724c;
+      font-size: 0.78rem;
+      font-weight: 850;
+      white-space: nowrap;
+    }
+
+    .analyzer {
+      padding: 18px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .field-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .field {
+      display: grid;
+      gap: 7px;
+    }
+
+    .field label {
+      color: #334653;
+      font-size: 0.86rem;
+      font-weight: 800;
+    }
+
+    .field input,
+    .field select {
+      min-height: 44px;
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 0 12px;
+      color: var(--ink);
+      background: #fff;
+    }
+
+    .field input[type="file"] {
+      padding: 10px 12px;
+      line-height: 1.2;
+    }
+
+    .upload-box {
+      padding: 18px;
+      border: 1px dashed #91b6c0;
+      border-radius: 8px;
+      background: var(--blue-soft);
+    }
+
+    .upload-box strong {
+      display: block;
+      margin-bottom: 5px;
+    }
+
+    .upload-box span {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .analyzer-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .ghost-note {
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
+    .readiness {
+      display: grid;
+      grid-template-columns: 112px minmax(0, 1fr);
+      gap: 16px;
+      align-items: center;
+      padding-top: 2px;
+    }
+
+    .ring {
+      width: 112px;
+      height: 112px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: conic-gradient(var(--green) 0 76%, #e5edf2 76% 100%);
+      position: relative;
+    }
+
+    .ring::after {
+      content: "";
+      position: absolute;
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      background: #fff;
+    }
+
+    .ring span {
+      position: relative;
+      z-index: 1;
+      font-size: 1.55rem;
+      font-weight: 950;
+    }
+
+    .readiness h2 {
+      margin: 0 0 6px;
+      font-size: 1.22rem;
+    }
+
+    .readiness p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.93rem;
+    }
+
+    .gap-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .gap {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .gap strong {
+      display: block;
+      font-size: 0.93rem;
+    }
+
+    .gap span {
+      color: var(--muted);
+      font-size: 0.84rem;
+    }
+
+    .tag {
+      padding: 6px 9px;
+      border-radius: 999px;
+      background: var(--gold-soft);
+      color: #835605;
+      font-size: 0.76rem;
+      font-weight: 850;
+      white-space: nowrap;
+    }
+
+    section {
+      padding: 70px 0;
+    }
+
+    .trust-bar {
+      padding: 22px 0;
+      border-bottom: 1px solid var(--line);
+      background: #fff;
+    }
+
+    .trust-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .trust-grid strong {
+      display: block;
+      color: var(--ink);
+      font-size: 1rem;
+    }
+
+    .section-head {
+      max-width: 800px;
+      margin-bottom: 34px;
+    }
+
+    .section-head h2 {
+      margin: 0 0 12px;
+      font-size: clamp(2rem, 3vw, 3rem);
+      line-height: 1.06;
+    }
+
+    .section-head p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 1.05rem;
+    }
+
+    .workflows {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .workflow {
+      min-height: 315px;
+      padding: 24px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+    }
+
+    .workflow.compact {
+      min-height: auto;
+    }
+
+    .icon {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border-radius: 8px;
+      color: var(--accent-dark);
+      background: var(--blue-soft);
+      font-weight: 950;
+    }
+
+    .workflow h3 {
+      margin: 18px 0 9px;
+      font-size: 1.16rem;
+    }
+
+    .workflow p {
+      margin: 0 0 18px;
+      color: var(--muted);
+    }
+
+    .steps {
+      display: grid;
+      gap: 10px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .steps li {
+      display: flex;
+      gap: 10px;
+      color: #334653;
+      font-size: 0.94rem;
+    }
+
+    .check {
+      width: 22px;
+      height: 22px;
+      flex: 0 0 auto;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--green-soft);
+      color: #08724c;
+      font-size: 0.82rem;
+      font-weight: 900;
+    }
+
+    .product-strip {
+      background: #102832;
+      color: #fff;
+    }
+
+    .product-strip .section-head p {
+      color: rgba(255, 255, 255, 0.72);
+    }
+
+    .role-grid {
+      display: grid;
+      grid-template-columns: 0.88fr 1.12fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      overflow: hidden;
+    }
+
+    .product-strip .panel {
+      border-color: rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .panel-head {
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--line);
+      background: #fbfdfe;
+      font-weight: 850;
+    }
+
+    .product-strip .panel-head {
+      border-color: rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .panel-body {
+      padding: 20px;
+    }
+
+    .product-strip .panel-body {
+      color: rgba(255, 255, 255, 0.86);
+    }
+
+    .learning-plan {
+      display: grid;
+      gap: 12px;
+    }
+
+    .plan-item {
+      display: grid;
+      grid-template-columns: 96px minmax(0, 1fr);
+      gap: 14px;
+      padding: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .week {
+      color: #9fe2cf;
+      font-weight: 900;
+    }
+
+    .plan-item strong {
+      display: block;
+      margin-bottom: 4px;
+      color: #fff;
+    }
+
+    .plan-item span {
+      color: rgba(255, 255, 255, 0.68);
+      font-size: 0.92rem;
+    }
+
+    .recruiter-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(330px, 0.95fr);
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .recruiter-feature-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .candidate-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .candidate {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 86px 96px;
+      align-items: center;
+      gap: 12px;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .candidate strong {
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .candidate span {
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
+    .score {
+      color: var(--accent-dark);
+      font-weight: 950;
+    }
+
+    .status {
+      justify-self: end;
+      padding: 7px 10px;
+      border-radius: 999px;
+      color: #08724c;
+      background: var(--green-soft);
+      font-size: 0.78rem;
+      font-weight: 850;
+    }
+
+    .status.train {
+      color: #835605;
+      background: var(--gold-soft);
+    }
+
+    .community {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .community-card {
+      padding: 22px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+    }
+
+    .community-card strong {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 1.08rem;
+    }
+
+    .community-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    .faq-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .faq-item {
+      padding: 22px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+    }
+
+    .faq-item h3 {
+      margin: 0 0 8px;
+      font-size: 1.05rem;
+    }
+
+    .faq-item p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    .demo-section {
+      padding-top: 0;
+    }
+
+    .demo-card {
+      display: grid;
+      grid-template-columns: minmax(0, 0.95fr) minmax(320px, 1.05fr);
+      gap: 24px;
+      padding: 30px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      box-shadow: 0 12px 34px rgba(22, 34, 44, 0.08);
+    }
+
+    .demo-card h2 {
+      margin: 0 0 10px;
+      font-size: clamp(1.8rem, 3vw, 2.5rem);
+      line-height: 1.08;
+    }
+
+    .demo-card p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .demo-form {
+      display: grid;
+      gap: 12px;
+    }
+
+    .demo-form textarea {
+      min-height: 104px;
+      resize: vertical;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+      font: inherit;
+    }
+
+    .form-message {
+      min-height: 22px;
+      color: var(--accent-dark);
+      font-size: 0.9rem;
+      font-weight: 750;
+    }
+
+    .cta {
+      padding: 58px 0 72px;
+    }
+
+    .cta-box {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 28px;
+      padding: 34px;
+      border-radius: 8px;
+      color: #fff;
+      background: linear-gradient(135deg, var(--accent-dark), #147b68);
+    }
+
+    .cta-box h2 {
+      margin: 0 0 8px;
+      font-size: clamp(1.7rem, 3vw, 2.45rem);
+    }
+
+    .cta-box p {
+      margin: 0;
+      color: rgba(255, 255, 255, 0.78);
+    }
+
+    footer {
+      padding: 28px 0;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      background: #fff;
+      font-size: 0.92rem;
+    }
+
+    @media (max-width: 960px) {
+      .hero-grid,
+      .role-grid,
+      .recruiter-grid,
+      .demo-card,
+      .cta-box {
+        grid-template-columns: 1fr;
+      }
+
+      .workflows,
+      .community,
+      .trust-grid,
+      .faq-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .nav-links {
+        display: none;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .shell {
+        width: min(100% - 28px, 1180px);
+      }
+
+      .hero {
+        padding: 50px 0;
+      }
+
+      .field-grid,
+      .mini-proof,
+      .workflows,
+      .community,
+      .trust-grid,
+      .recruiter-feature-grid,
+      .faq-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .readiness,
+      .plan-item,
+      .candidate {
+        grid-template-columns: 1fr;
+      }
+
+      .status {
+        justify-self: start;
+      }
+
+      section {
+        padding: 54px 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <nav class="nav">
+    <div class="shell nav-inner">
+      <a class="brand" href="#top" aria-label="SkillBridge AI home">
+        <span class="brand-mark">SB</span>
+        <span>SkillBridge AI</span>
+      </a>
+      <div class="nav-links" aria-label="Primary navigation">
+        <a href="#students">Students</a>
+        <a href="#learning">Learning Plan</a>
+        <a href="#recruiters">Recruiters</a>
+        <a href="#community">Community</a>
+        <a href="#faq">FAQ</a>
+      </div>
+      <a class="nav-cta" href="#demo">Request Pilot</a>
+    </div>
+  </nav>
+
+  <main id="main">
+    <header class="hero" id="top">
+      <div class="shell hero-grid">
+        <div>
+          <span class="eyebrow">Career readiness, startup hiring, and peer learning in one place</span>
+          <h1>Upload your resume. Pick a role. Get a practical path to become hire-ready.</h1>
+          <p class="hero-copy">
+            SkillBridge AI helps students understand what to improve for a target role, helps startup recruiters
+            find verified junior talent faster, and connects learners with peers working toward the same career goal.
+          </p>
+          <div class="hero-actions">
+            <a class="button" href="#students">Try resume analysis</a>
+            <a class="button secondary" href="#recruiters">Hire from talent pool</a>
+          </div>
+          <div class="mini-proof" aria-label="Platform highlights">
+            <div class="proof">
+              <strong>Role-fit</strong>
+              <span>score for each target job</span>
+            </div>
+            <div class="proof">
+              <strong>Skill gaps</strong>
+              <span>converted into weekly learning tasks</span>
+            </div>
+            <div class="proof">
+              <strong>Startup-ready</strong>
+              <span>shortlists for fast hiring teams</span>
+            </div>
+          </div>
+        </div>
+
+        <aside class="app-card" id="students" aria-label="Resume analyzer preview">
+          <div class="app-top">
+            <strong>Resume-to-role analyzer</strong>
+            <span class="pill">Demo result</span>
+          </div>
+          <div class="analyzer">
+            <div class="field-grid">
+              <div class="field">
+                <label for="student-name">Student</label>
+                <input id="student-name" value="Ananya Sharma" aria-label="Student name" />
+              </div>
+              <div class="field">
+                <label for="role">Target role</label>
+                <select id="role" aria-label="Target role">
+                  <option value="backend">Java Backend Developer</option>
+                  <option value="data">Data Analyst</option>
+                  <option value="frontend">Frontend Developer</option>
+                  <option value="cloud">Cloud Support Engineer</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label for="resume">Resume upload</label>
+              <input id="resume" type="file" accept=".pdf,.doc,.docx" aria-label="Upload resume" />
+            </div>
+            <div class="upload-box" id="resume-status">
+              <strong>Upload resume.pdf to start</strong>
+              <span>Demo extraction will show skills, role fit, and improvement guidance.</span>
+            </div>
+          <div class="analyzer-actions">
+            <button class="button" id="analyze-btn" type="button">Analyze for role</button>
+              <span class="ghost-note" id="analysis-note" aria-live="polite">Preview mode: upload stays on your device.</span>
+            </div>
+            <div class="readiness">
+              <div class="ring" id="fit-ring" aria-label="Role fit score 76 percent"><span id="fit-score">76%</span></div>
+              <div>
+                <h2 id="fit-title">Good base, not interview-ready yet</h2>
+                <p id="fit-summary">Strong project stack, but needs system design basics, unit testing, and deployment practice for backend startup roles.</p>
+              </div>
+            </div>
+            <div class="gap-list">
+              <div class="gap">
+                <div>
+                  <strong id="gap-one-title">Spring Security + JWT</strong>
+                  <span id="gap-one-copy">Missing from resume and required by 63% of similar startup roles.</span>
+                </div>
+                <span class="tag" id="gap-one-tag">High priority</span>
+              </div>
+              <div class="gap">
+                <div>
+                  <strong id="gap-two-title">API testing and documentation</strong>
+                  <span id="gap-two-copy">Add Postman collections, Swagger docs, and JUnit coverage to projects.</span>
+                </div>
+                <span class="tag" id="gap-two-tag">2 weeks</span>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </header>
+
+    <section class="trust-bar" aria-label="Product strengths">
+      <div class="shell trust-grid">
+        <div><strong>Student-first</strong>Role-specific guidance instead of generic resume tips.</div>
+        <div><strong>Recruiter-ready</strong>Shortlists ranked by skills, proof, and readiness signals.</div>
+        <div><strong>Community-led</strong>Learning circles keep students accountable after analysis.</div>
+        <div><strong>Placement-aware</strong>Dashboards support colleges without replacing TPO teams.</div>
+      </div>
+    </section>
+
+    <section>
+      <div class="shell">
+        <div class="section-head">
+          <h2>A real platform, not just a placement portal.</h2>
+          <p>
+            The product has three active experiences: students improve toward a role, startups hire faster,
+            and learners stay engaged through communities and progress loops.
+          </p>
+        </div>
+        <div class="workflows">
+          <article class="workflow">
+            <div class="icon">01</div>
+            <h3>For students</h3>
+            <p>Upload a resume, select a dream role, and receive a role-fit score with exact improvement areas.</p>
+            <ul class="steps">
+              <li><span class="check">✓</span><span>NLP resume parsing and skill extraction</span></li>
+              <li><span class="check">✓</span><span>Role-wise skill-gap report</span></li>
+              <li><span class="check">✓</span><span>Project and certification suggestions</span></li>
+            </ul>
+          </article>
+          <article class="workflow">
+            <div class="icon">02</div>
+            <h3>For startup recruiters</h3>
+            <p>Post roles and instantly see students ranked by practical fit, readiness, and project evidence.</p>
+            <ul class="steps">
+              <li><span class="check">✓</span><span>Candidate ranking by role-fit score</span></li>
+              <li><span class="check">✓</span><span>Verified project and skill signals</span></li>
+              <li><span class="check">✓</span><span>Fast shortlist for internships and fresher roles</span></li>
+            </ul>
+          </article>
+          <article class="workflow">
+            <div class="icon">03</div>
+            <h3>For peer learning</h3>
+            <p>Connect students targeting the same roles and keep them moving through shared learning sprints.</p>
+            <ul class="steps">
+              <li><span class="check">✓</span><span>Role-based learning circles</span></li>
+              <li><span class="check">✓</span><span>Weekly tasks and streaks</span></li>
+              <li><span class="check">✓</span><span>Mock interviews and project reviews</span></li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="learning" class="product-strip">
+      <div class="shell">
+        <div class="section-head">
+          <h2>Turn resume gaps into a learning journey.</h2>
+          <p>
+            Students should not only learn that they are weak in a skill. They should know what to do next,
+            who to learn with, and when they are ready to apply.
+          </p>
+        </div>
+        <div class="role-grid">
+          <div class="panel">
+            <div class="panel-head">Recommended next actions</div>
+            <div class="panel-body">
+              <ul class="steps">
+                <li><span class="check">✓</span><span>Build a JWT-based login module in your Spring Boot project.</span></li>
+                <li><span class="check">✓</span><span>Add Swagger API documentation and mention it in your resume.</span></li>
+                <li><span class="check">✓</span><span>Practice 20 SQL join and indexing problems before recruiter screening.</span></li>
+                <li><span class="check">✓</span><span>Join the Backend Sprint Circle with students targeting the same role.</span></li>
+              </ul>
+            </div>
+          </div>
+          <div class="learning-plan">
+            <div class="plan-item">
+              <div class="week">Week 1</div>
+              <div>
+                <strong>Role foundation</strong>
+                <span>Map JD keywords, update resume bullets, and complete Spring Security basics.</span>
+              </div>
+            </div>
+            <div class="plan-item">
+              <div class="week">Week 2</div>
+              <div>
+                <strong>Project proof</strong>
+                <span>Add authentication, API documentation, and testing evidence to a portfolio project.</span>
+              </div>
+            </div>
+            <div class="plan-item">
+              <div class="week">Week 3</div>
+              <div>
+                <strong>Interview practice</strong>
+                <span>Complete peer mock interviews, SQL drills, and a recruiter-style backend assignment.</span>
+              </div>
+            </div>
+            <div class="plan-item">
+              <div class="week">Week 4</div>
+              <div>
+                <strong>Apply with confidence</strong>
+                <span>Recalculate role-fit score, publish improved resume, and apply to matched startups.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="recruiters">
+      <div class="shell recruiter-grid">
+        <div>
+          <div class="section-head">
+            <h2>Help startups recruit without a heavy HR team.</h2>
+            <p>
+              Startup recruiters need speed and signal. SkillBridge AI shows who can do the job now,
+              who needs short training, and what evidence backs the match.
+            </p>
+          </div>
+          <div class="recruiter-feature-grid">
+            <article class="workflow compact">
+              <div class="icon">JD</div>
+              <h3>Post one clear role</h3>
+              <p>The system parses the job description and identifies must-have skills, bonus skills, and screening criteria.</p>
+            </article>
+            <article class="workflow compact">
+              <div class="icon">AI</div>
+              <h3>Get ranked matches</h3>
+              <p>Candidates are ranked using resume skills, project proof, role readiness, and learning progress.</p>
+            </article>
+          </div>
+        </div>
+
+        <aside class="panel">
+          <div class="panel-head">Startup shortlist for Backend Intern</div>
+          <div class="panel-body candidate-list">
+            <div class="candidate">
+              <div>
+                <strong>Rahul Verma</strong>
+                <span>Spring Boot, JWT, MySQL, Docker project</span>
+              </div>
+              <div class="score">92 fit</div>
+              <div class="status">Interview</div>
+            </div>
+            <div class="candidate">
+              <div>
+                <strong>Meera Iyer</strong>
+                <span>Java, REST APIs, Swagger, Postman tests</span>
+              </div>
+              <div class="score">88 fit</div>
+              <div class="status">Interview</div>
+            </div>
+            <div class="candidate">
+              <div>
+                <strong>Dev Patel</strong>
+                <span>Java, SQL, Git, needs security module</span>
+              </div>
+              <div class="score">74 fit</div>
+              <div class="status train">Train</div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="community">
+      <div class="shell">
+        <div class="section-head">
+          <h2>Connect like-minded learners and keep them engaged.</h2>
+          <p>
+            The platform becomes stronger when students do not learn alone. Communities are based on goals,
+            not generic chat rooms.
+          </p>
+        </div>
+        <div class="community">
+          <article class="community-card">
+            <strong>Role circles</strong>
+            <p>Backend, data analyst, frontend, cloud, and QA groups formed around target roles.</p>
+          </article>
+          <article class="community-card">
+            <strong>Learning sprints</strong>
+            <p>Weekly tasks tied directly to resume gaps and current startup hiring requirements.</p>
+          </article>
+          <article class="community-card">
+            <strong>Peer accountability</strong>
+            <p>Progress streaks, task submissions, and small cohorts that review each other's work.</p>
+          </article>
+          <article class="community-card">
+            <strong>Mentor sessions</strong>
+            <p>TPOs, seniors, and recruiters can host mock interviews and portfolio review rooms.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq">
+      <div class="shell">
+        <div class="section-head">
+          <h2>Designed to be practical from day one.</h2>
+          <p>
+            SkillBridge AI can start as a final-year MVP and grow into a deployable campus recruitment product.
+          </p>
+        </div>
+        <div class="faq-grid">
+          <article class="faq-item">
+            <h3>Is this only for college placements?</h3>
+            <p>No. Colleges can use it for placement readiness, while startups can use it as a lightweight fresher and intern hiring pipeline.</p>
+          </article>
+          <article class="faq-item">
+            <h3>What makes it different from a job portal?</h3>
+            <p>The core value is role-fit diagnosis, skill-gap learning plans, and verified readiness signals before students apply.</p>
+          </article>
+          <article class="faq-item">
+            <h3>Can this be built as an MVP?</h3>
+            <p>Yes. Start with resume parsing, role matching, recruiter posting, and learning circles; add prediction models after data collection.</p>
+          </article>
+          <article class="faq-item">
+            <h3>Where does AI fit?</h3>
+            <p>AI supports resume parsing, job description analysis, candidate-role matching, skill-gap detection, and training recommendations.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="demo-section" id="demo">
+      <div class="shell demo-card">
+        <div>
+          <span class="eyebrow">Publish-ready MVP concept</span>
+          <h2>Launch as a campus pilot, then expand to startup hiring.</h2>
+          <p>
+            Use this site as the public face of the project: show students the analyzer, pitch recruiters the shortlist,
+            and explain the learning community that keeps users engaged.
+          </p>
+        </div>
+        <form class="demo-form" id="demo-form">
+          <div class="field">
+            <label for="demo-email">Email</label>
+            <input id="demo-email" type="email" placeholder="you@example.com" required />
+          </div>
+          <div class="field">
+            <label for="demo-type">I am a</label>
+            <select id="demo-type">
+              <option>Student</option>
+              <option>Startup recruiter</option>
+              <option>Training and Placement Officer</option>
+              <option>Mentor</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="demo-message">Goal</label>
+            <textarea id="demo-message" placeholder="Tell us what role, hiring need, or campus pilot you want to explore."></textarea>
+          </div>
+          <button class="button" type="submit">Request early access</button>
+          <div class="form-message" id="form-message" aria-live="polite"></div>
+        </form>
+      </div>
+    </section>
+
+    <section class="cta">
+      <div class="shell cta-box">
+        <div>
+          <h2>From resume upload to hire-ready community.</h2>
+          <p>Students get clarity, startups get better shortlists, and placement teams get measurable readiness data.</p>
+        </div>
+        <a class="button secondary" href="#top">Back to top</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="shell">
+      SkillBridge AI · Resume intelligence, role readiness, startup hiring, and peer learning
+    </div>
+  </footer>
+
+  <script>
+    const roleData = {
+      backend: {
+        score: 76,
+        skills: "Java, SQL, Spring Boot, Git, REST APIs, MySQL",
+        title: "Good base, not interview-ready yet",
+        summary: "Strong project stack, but needs system design basics, unit testing, and deployment practice for backend startup roles.",
+        gaps: [
+          ["Spring Security + JWT", "Missing from resume and required by 63% of similar startup roles.", "High priority"],
+          ["API testing and documentation", "Add Postman collections, Swagger docs, and JUnit coverage to projects.", "2 weeks"]
+        ]
+      },
+      data: {
+        score: 69,
+        skills: "Python, Excel, SQL, Pandas, Tableau, Statistics",
+        title: "Analyst-ready foundation",
+        summary: "Good analytics basics, but needs stronger business case studies, dashboard storytelling, and SQL window functions.",
+        gaps: [
+          ["SQL window functions", "Practice ranking, partitioning, cohort, and retention analysis queries.", "High priority"],
+          ["Portfolio dashboard", "Create one business dashboard with insights, not only charts.", "10 days"]
+        ]
+      },
+      frontend: {
+        score: 72,
+        skills: "HTML, CSS, JavaScript, React, Git, REST APIs",
+        title: "Strong UI base with proof gaps",
+        summary: "Frontend skills are visible, but recruiters need deployed projects, accessibility basics, and state-management evidence.",
+        gaps: [
+          ["Deployed React project", "Publish a responsive app with routing, API states, and clean README evidence.", "High priority"],
+          ["Accessibility basics", "Add semantic HTML, keyboard states, labels, and color contrast checks.", "1 week"]
+        ]
+      },
+      cloud: {
+        score: 64,
+        skills: "Linux, Networking, AWS basics, Git, SQL",
+        title: "Needs more hands-on cloud evidence",
+        summary: "Good support foundation, but missing deployment logs, monitoring basics, and incident troubleshooting examples.",
+        gaps: [
+          ["AWS deployment proof", "Deploy one app with EC2 or Elastic Beanstalk and document the steps.", "High priority"],
+          ["Monitoring and troubleshooting", "Add logs, alerts, and a short incident-resolution case study.", "2 weeks"]
+        ]
+      }
+    };
+
+    const role = document.querySelector("#role");
+    const resume = document.querySelector("#resume");
+    const analyze = document.querySelector("#analyze-btn");
+    const demoForm = document.querySelector("#demo-form");
+    const formMessage = document.querySelector("#form-message");
+    const status = document.querySelector("#resume-status");
+    const note = document.querySelector("#analysis-note");
+    const ring = document.querySelector("#fit-ring");
+    const score = document.querySelector("#fit-score");
+    const fitTitle = document.querySelector("#fit-title");
+    const fitSummary = document.querySelector("#fit-summary");
+    const gapOneTitle = document.querySelector("#gap-one-title");
+    const gapOneCopy = document.querySelector("#gap-one-copy");
+    const gapOneTag = document.querySelector("#gap-one-tag");
+    const gapTwoTitle = document.querySelector("#gap-two-title");
+    const gapTwoCopy = document.querySelector("#gap-two-copy");
+    const gapTwoTag = document.querySelector("#gap-two-tag");
+
+    function updateAnalysis() {
+      const data = roleData[role.value];
+      const fileName = resume.files[0] ? resume.files[0].name : "sample-resume.pdf";
+      status.innerHTML = `<strong>${fileName} analyzed for ${role.options[role.selectedIndex].text}</strong><span>Skills extracted: ${data.skills}</span>`;
+      note.textContent = "Analysis refreshed. Next step: join a matching learning circle and apply to startup roles.";
+      score.textContent = `${data.score}%`;
+      ring.style.background = `conic-gradient(var(--green) 0 ${data.score}%, #e5edf2 ${data.score}% 100%)`;
+      ring.setAttribute("aria-label", `Role fit score ${data.score} percent`);
+      fitTitle.textContent = data.title;
+      fitSummary.textContent = data.summary;
+      gapOneTitle.textContent = data.gaps[0][0];
+      gapOneCopy.textContent = data.gaps[0][1];
+      gapOneTag.textContent = data.gaps[0][2];
+      gapTwoTitle.textContent = data.gaps[1][0];
+      gapTwoCopy.textContent = data.gaps[1][1];
+      gapTwoTag.textContent = data.gaps[1][2];
+    }
+
+    role.addEventListener("change", updateAnalysis);
+    resume.addEventListener("change", updateAnalysis);
+    analyze.addEventListener("click", updateAnalysis);
+
+    demoForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      formMessage.textContent = "Thanks. This publish-ready demo captured your interest locally.";
+      demoForm.reset();
+    });
+  </script>
+</body>
+</html>
